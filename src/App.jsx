@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import FiturTambahan from './FiturTambahan';
 import FormOrder from './FormOrder';
-import RiwayatPenjualan from './Riwayatpenjualan';
+import RiwayatPenjualan from './RiwayatPenjualan';
 import './App.css';
 export default function App() {
   const [stok, setStok] = useState(() => Number(localStorage.getItem('beras_stok')) || 5800);
