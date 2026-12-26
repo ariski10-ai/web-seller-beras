@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import FiturTambahan from './FiturTambahan';
 import FormOrder from './FormOrder';
 import RiwayatPenjualan from './RiwayatPenjualan';
@@ -24,24 +24,38 @@ export default function App() {
     localStorage.setItem('beras_orders', JSON.stringify(orders));
     localStorage.setItem('beras_expenses', JSON.stringify(expenses));
   }, [stok, orders, expenses]);
-  const [user, setUser] = useState(null);
+const [user, setUser] = useState(null);
+const [cloudLoaded, setCloudLoaded] = useState(false);
+const lastSyncedRef = useRef('');
 useEffect(() => onAuthStateChanged(auth, setUser), []);
 useEffect(() => {
   if (!user) return;
   const ref = doc(db, 'shared', 'beras-arinda');
   const unsub = onSnapshot(ref, (snap) => {
     if (snap.exists() && snap.data().stok !== undefined) {
-      setStok(snap.data().stok);
-      setOrders(snap.data().orders || []);
-      setExpenses(snap.data().expenses || []);
+      const data = {
+        stok: snap.data().stok,
+        orders: snap.data().orders || [],
+        expenses: snap.data().expenses || [],
+      };
+      lastSyncedRef.current = JSON.stringify(data);
+      setStok(data.stok);
+      setOrders(data.orders);
+      setExpenses(data.expenses);
     }
+    setCloudLoaded(true);
   });
   return unsub;
 }, [user]);
 useEffect(() => {
-  if (!user) return;
-  setDoc(doc(db, 'shared', 'beras-arinda'), { stok, orders, expenses, updatedAt: Date.now() });
-}, [stok, orders, expenses, user]);
+  if (!user || !cloudLoaded) return;
+  const data = { stok, orders, expenses };
+  const key = JSON.stringify(data);
+  if (key === lastSyncedRef.current) return;
+  lastSyncedRef.current = key;
+  setDoc(doc(db, 'shared', 'beras-arinda'), { ...data, updatedAt: Date.now() });
+  setDoc(doc(db, 'shared', 'beras-arinda-stok'), { stok, updatedAt: Date.now() });
+}, [stok, orders, expenses, user, cloudLoaded]);
   const rp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
   const tambahOrder = (e) => {
