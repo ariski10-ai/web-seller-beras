@@ -3,6 +3,9 @@ import FiturTambahan from './FiturTambahan';
 import FormOrder from './FormOrder';
 import RiwayatPenjualan from './RiwayatPenjualan';
 import './App.css';
+import { auth, provider, db } from './firebase';
+import { signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 export default function App() {
   const [stok, setStok] = useState(() => Number(localStorage.getItem('beras_stok')) || 5800);
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('beras_orders')) || []);
@@ -21,7 +24,24 @@ export default function App() {
     localStorage.setItem('beras_orders', JSON.stringify(orders));
     localStorage.setItem('beras_expenses', JSON.stringify(expenses));
   }, [stok, orders, expenses]);
-
+  const [user, setUser] = useState(null);
+useEffect(() => onAuthStateChanged(auth, setUser), []);
+useEffect(() => {
+  if (!user) return;
+  const ref = doc(db, 'shared', 'beras-arinda');
+  const unsub = onSnapshot(ref, (snap) => {
+    if (snap.exists() && snap.data().stok !== undefined) {
+      setStok(snap.data().stok);
+      setOrders(snap.data().orders || []);
+      setExpenses(snap.data().expenses || []);
+    }
+  });
+  return unsub;
+}, [user]);
+useEffect(() => {
+  if (!user) return;
+  setDoc(doc(db, 'shared', 'beras-arinda'), { stok, orders, expenses, updatedAt: Date.now() });
+}, [stok, orders, expenses, user]);
   const rp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
   const tambahOrder = (e) => {
@@ -92,8 +112,8 @@ export default function App() {
             <span className="inline-block bg-emerald-950/50 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-medium text-emerald-200 mb-2">
               Gudang Aktif: Karawang → Bekasi
             </span>
-            <h1 className="text-2xl md:text-3xl font-extrabold">🌾 Beras Karawang – Distribusi Bekasi</h1>
-            <p className="text-emerald-100/80 text-sm mt-1">Sistem Kontrol Stok Gudang, Distribusi Pabrik & Pembukuan Harian</p>
+            <h1 className="text-2xl md:text-3xl font-extrabold">🌾 BERAS ARINDA</h1>
+            <p className="text-emerald-100/80 text-sm mt-1">Sistem Kontrol Stok Gudang & Distribusi</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <button onClick={exportCSV} className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
@@ -105,6 +125,15 @@ export default function App() {
             <button onClick={resetStok} className="bg-red-500 hover:bg-red-400 text-white font-bold px-4 py-2 rounded-xl">
              Reset Stok
             </button>
+            {user ? (
+             <button onClick={() => signOut(auth)} className="bg-white/20 text-white font-bold px-4 py-2 rounded-xl">
+             Logout {user.email}
+            </button>
+           ) : (
+            <button onClick={() => signInWithPopup(auth, provider)} className="bg-amber-400 text-emerald-950 font-bold px-4 py-2 rounded-xl">
+            Login Google
+           </button>
+           )}
           </div>
         </div>
       </div>
