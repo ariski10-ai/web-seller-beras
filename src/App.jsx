@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import FiturTambahan from './FiturTambahan';
 import FormOrder from './FormOrder';
 import RiwayatPenjualan from './Riwayatpenjualan';
-
+import './App.css';
 export default function App() {
   const [stok, setStok] = useState(() => Number(localStorage.getItem('beras_stok')) || 5800);
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('beras_orders')) || []);
@@ -10,8 +10,8 @@ export default function App() {
 
   const [pembeli, setPembeli] = useState('');
   const [jalur, setJalur] = useState('Pabrik / Rekan Kerja');
-  const [berat, setBerat] = useState(25);
-  const [harga, setHarga] = useState(13800);
+  const [berat, setBerat] = useState(0);
+  const [harga, setHarga] = useState(0);
   const [status, setStatus] = useState('Lunas');
   const [filterJalur, setFilterJalur] = useState('Semua');
   const [cari, setCari] = useState('');
@@ -48,7 +48,9 @@ export default function App() {
     const t = Number(prompt('Tambah stok beras dari Karawang (kg):', '5800'));
     if (t > 0) setStok(stok + t);
   };
-
+ const resetStok = () => {
+  if (confirm('Reset stok jadi 0 kg?')) setStok(0);
+  };
   const tambahBiaya = (ket, nominal) => {
     setExpenses([{ id: Date.now(), tgl: new Date().toLocaleDateString('id-ID'), ket, nominal }, ...expenses]);
   };
@@ -99,6 +101,9 @@ export default function App() {
             </button>
             <button onClick={tambahStok} className="bg-amber-400 hover:bg-amber-300 text-emerald-950 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm cursor-pointer">
               + Tambah Stok Karawang
+            </button>
+            <button onClick={resetStok} className="bg-red-500 hover:bg-red-400 text-white font-bold px-4 py-2 rounded-xl">
+             Reset Stok
             </button>
           </div>
         </div>

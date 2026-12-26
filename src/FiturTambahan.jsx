@@ -10,11 +10,11 @@ const rp = (n) =>
 export default function FiturTambahan({ expenses, onAddExpense, onDeleteExpense }) {
   const [tab, setTab] = useState('hpp');
 
-  const [gabah, setGabah] = useState(10000);
-  const [rendemen, setRendemen] = useState(58);
-  const [hargaGabah, setHargaGabah] = useState(6500);
-  const [ongkosGilingKirim, setOngkosGilingKirim] = useState(4500000);
-  const [hargaJual, setHargaJual] = useState(13800);
+  const [gabah, setGabah] = useState(0);
+  const [rendemen, setRendemen] = useState(0);
+  const [hargaGabah, setHargaGabah] = useState(0);
+  const [ongkosGilingKirim, setOngkosGilingKirim] = useState(0);
+  const [hargaJual, setHargaJual] = useState(0);
 
   const [ketBiaya, setKetBiaya] = useState('');
   const [nomBiaya, setNomBiaya] = useState('');
@@ -45,7 +45,7 @@ export default function FiturTambahan({ expenses, onAddExpense, onDeleteExpense 
               : 'text-slate-600 hover:bg-slate-200/60'
           }`}
         >
-          🌾 Kalkulator HPP Panen (10 Ton)
+          🌾 Kalkulator HPP Panen
         </button>
         <button
           type="button"
